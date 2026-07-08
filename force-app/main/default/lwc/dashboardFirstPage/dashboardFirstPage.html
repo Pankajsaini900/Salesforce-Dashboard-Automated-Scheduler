@@ -1,0 +1,164 @@
+<template>
+    <lightning-card>
+
+        <!-- Header with Icon + Title -->
+        <div class="slds-p-horizontal_medium slds-p-vertical_small">
+            <div class="slds-media slds-media_align-start">
+                <div class="slds-media__figure">
+                    <lightning-icon icon-name="standard:dashboard" size="large">
+                    </lightning-icon>
+                </div>
+                <div class="slds-media__body">
+                    <h1 class="slds-text-heading_large">
+                        Dashboard Scheduler
+                    </h1>
+                    <p class="slds-text-body_small slds-text-color_weak">
+                        Manage and automate dashboard refresh schedules.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Selection UI -->
+        <div class="slds-p-horizontal_medium slds-p-vertical_small">
+
+            <template for:each={dashboardRows} for:item="row">
+                <div key={row.id} class="slds-grid slds-gutters slds-grid_vertical-align-center">
+
+                    <!-- Dashboard Name -->
+                    <div class="slds-col slds-size_3-of-12">
+                        <lightning-combobox label="Dashboard Name" placeholder="Select Dashboard"
+                            options={dashboardOptions} value={row.selectedDashboard} onchange={handleDashboardChange}>
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Target Option -->
+                    <div class="slds-col slds-size_3-of-12">
+                        <lightning-combobox label="Target Option" placeholder="Select Target Option"
+                            options={targetOptions} value={row.selectedTarget} onchange={handleTargetChange}>
+                        </lightning-combobox>
+                    </div>
+
+                    <!-- Connected App (Conditional) -->
+                    <template if:true={row.showConnectedAppField}>
+                        <div class="slds-col slds-size_3-of-12">
+                            <lightning-combobox label="Connected App" placeholder="Select Connected App"
+                                options={connectedAppOptions} value={row.selectedConnectedApp}
+                                onchange={handleConnectedAppChange}>
+                            </lightning-combobox>
+                        </div>
+                    </template>
+
+                    <!-- FLEX SPACER -->
+                    <div class="slds-col slds-grow"></div>
+
+                    <!-- Action Button -->
+                    <div class="slds-col slds-no-flex slds-m-top_large">
+                        <lightning-button variant="brand" label="Schedule Dashboard" icon-name="utility:event"
+                            onclick={handleScheduleDashboardClick} disabled={row.scheduleDisabled}>
+                        </lightning-button>
+                    </div>
+
+                </div>
+            </template>
+
+        </div>
+
+        <!-- Table -->
+        <div class="slds-p-horizontal_medium">
+            <div class="slds-scrollable_x">
+                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                    <thead>
+                        <tr class="slds-line-height_reset">
+                            <th scope="col">Dashboard Title</th>
+                            <th scope="col">Folder</th>
+                            <th scope="col">Schedule Type</th>
+                            <th scope="col">Started</th>
+                            <th scope="col">Day</th>
+                            <th scope="col">Next Scheduled Run</th>
+                            <th scope="col" style="text-align: center;">Status</th>
+                            <th scope="col" style="text-align: center; padding-left: 20px;">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <template if:true={unselectedDashboardOptions.length}>
+                            <template for:each={unselectedDashboardOptions} for:item="unselected">
+                                <tr key={unselected.id}>
+                                    <td>
+                                        <lightning-icon icon-name="utility:chart" size="x-small"
+                                            class="slds-m-right_x-small">
+                                        </lightning-icon>
+                                        <a href="javascript:void(0)">
+                                            {unselected.label}
+                                        </a>
+                                    </td>
+                                    <td>{unselected.folderName}</td>
+                                    <td>{unselected.scheduleType}</td>
+                                    <td>{unselected.Started}</td>
+                                    <td>
+                                        <template if:true={unselected.dayArray}>
+                                            <template for:each={unselected.dayArray} for:item="day">
+                                                <span key={day} class="slds-m-right_x-small">
+                                                    <span>{day}</span>
+                                                </span>
+                                            </template>
+                                        </template>
+
+                                        <template if:false={unselected.dayArray}>
+                                            {unselected.day}
+                                        </template>
+                                    </td>
+
+                                    <td>{unselected.nextRun}</td>
+                                    <td style="width:140px; min-width:140px; text-align:center;">
+                                        <span class={unselected.statusClass}
+                                            style="display:inline-block; min-width:105px; text-align:center;">
+                                            {unselected.status}
+                                        </span>
+                                    </td>
+
+                                    <td class="slds-text-align_right" style="padding-right: 0;">
+                                        <!-- NEW: Show spinner if this row is loading -->
+                                        <template if:true={unselected.isLoading}>
+                                            <lightning-spinner alternative-text="Loading"
+                                                size="small"></lightning-spinner>
+                                        </template>
+
+                                        <!-- NEW: Hide buttons if loading -->
+                                        <template if:false={unselected.isLoading}>
+                                            <div class="slds-grid slds-grid_vertical-align-center slds-grid_align-end">
+                                                <lightning-button label="Edit" variant="neutral"
+                                                    class="slds-m-right_x-small" icon-name="utility:edit"
+                                                    data-id={unselected.id} onclick={handleEdit}>
+                                                </lightning-button>
+
+                                                <lightning-button label="Delete" variant="destructive-text"
+                                                    icon-name="utility:delete" data-id={unselected.id}
+                                                    onclick={handleDelete}>
+                                                </lightning-button>
+                                            </div>
+                                        </template>
+                                    </td>
+                                </tr>
+                            </template>
+                        </template>
+
+                        <template if:false={unselectedDashboardOptions.length}>
+                            <tr>
+                                <td colspan="8" class="slds-text-align_center slds-p-around_medium">
+                                    No scheduled dashboards found.
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </lightning-card>
+
+    <c-dashboard-schedule-u-i selected-dashboard-row={selectedRowForSchedule}
+        onscheduledsuccess={handleScheduledSuccess}>
+    </c-dashboard-schedule-u-i>
+</template>

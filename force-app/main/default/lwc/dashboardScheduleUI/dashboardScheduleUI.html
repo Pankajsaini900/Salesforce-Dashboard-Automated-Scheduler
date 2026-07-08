@@ -1,0 +1,229 @@
+<template>
+    <template if:true={showModel}>
+        <section role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="modal-heading-01"
+            class="slds-modal slds-fade-in-open slds-modal_small">
+            <div class="slds-modal__container">
+
+                <!-- NEW: Spinner Overlay -->
+                <template if:true={isLoading}>
+                    <div class="slds-spinner_container">
+                        <div role="status" class="slds-spinner slds-spinner_medium slds-spinner_brand">
+                            <span class="slds-assistive-text">Loading...</span>
+                            <div class="slds-spinner__dot-a"></div>
+                            <div class="slds-spinner__dot-b"></div>
+                        </div>
+                    </div>
+                </template>
+
+                <lightning-button-icon icon-name="utility:close" class="slds-button slds-button_icon slds-modal__close"
+                    variant="bare-inverse" size="large" icon-class="slds-button__icon slds-button__icon_large"
+                    onclick={handleCloseModal} alternative-text="close and cancel">
+                </lightning-button-icon>
+                <div class="slds-modal__header">
+                    <h1 id="modal-heading-01" class="slds-modal__title slds-hyphenate" tabindex="-1">
+                        {modalTitle}
+                    </h1>
+                </div>
+                <div class="slds-modal__content slds-p-around_medium" id="modal-content-id-1">
+                    <div class="slds-m-around_small">
+                        <p style="color:#444444">Schedule dashboard refreshes and subscribe to receive results.</p>
+                    </div>
+
+                    <div class="slds-m-left_small slds-m-vertical_medium">
+                        <p class="slds-text-heading_small" style="color:#444444">Settings</p>
+                    </div>
+
+                    <div class="slds-m-around_small">
+                        <fieldset class="slds-form-element">
+                            <legend class="slds-form-element__label">Frequency</legend>
+                            <div class="slds-form-element__control">
+                                <div class="slds-checkbox_button-group">
+
+                                    <span class="slds-button slds-checkbox_button">
+                                        <input type="checkbox" id="hourly" name="frequency" value="Hourly"
+                                            onchange={handleFrequencyClick} checked={isHourly} />
+                                        <label class="slds-checkbox_button__label" for="hourly">
+                                            <span class="slds-checkbox_faux">Hourly</span>
+                                        </label>
+                                    </span>
+                                    <span class="slds-button slds-checkbox_button">
+                                        <input type="checkbox" id="daily" name="frequency" value="Daily"
+                                            onchange={handleFrequencyClick} checked={isDaily} />
+                                        <label class="slds-checkbox_button__label" for="daily">
+                                            <span class="slds-checkbox_faux">Daily</span>
+                                        </label>
+                                    </span>
+                                    <span class="slds-button slds-checkbox_button">
+                                        <input type="checkbox" id="weekly" name="frequency" value="Weekly"
+                                            onchange={handleFrequencyClick} checked={isWeekly} />
+                                        <label class="slds-checkbox_button__label" for="weekly">
+                                            <span class="slds-checkbox_faux">Weekly</span>
+                                        </label>
+                                    </span>
+                                    <span class="slds-button slds-checkbox_button">
+                                        <input type="checkbox" id="monthly" name="frequency" value="Monthly"
+                                            onchange={handleFrequencyClick} checked={isMonthly} />
+                                        <label class="slds-checkbox_button__label" for="monthly">
+                                            <span class="slds-checkbox_faux">Monthly</span>
+                                        </label>
+                                    </span>
+
+                                </div>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <template if:true={hourlyTemplate}>
+                        <div class="slds-grid slds-wrap slds-m-around_small">
+                            <div class="slds-col slds-size_4-of-12">
+                                <lightning-combobox name="progress" label="Hourly" value={hourlyTime}
+                                    placeholder={hourlyTime} options={hourlyOptions}
+                                    onchange={handleHourlyTime}></lightning-combobox>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:true={dailyTemplate}>
+                        <div class="slds-grid slds-wrap slds-m-around_small">
+                            <div class="slds-col slds-size_4-of-12">
+                                <lightning-combobox name="progress" label="Time" value={frequencyTime}
+                                    placeholder={frequencyTime} options={timeOptions}
+                                    onchange={handleFrequencyTime}></lightning-combobox>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:true={WeeklyTemplate}>
+                        <div class="slds-m-around_small">
+                            <fieldset class="slds-form-element">
+                                <legend class="slds-form-element__label">Days</legend>
+                                <div class="slds-form-element__control">
+                                    <div class="slds-checkbox_button-group">
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="sun" value="Sunday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="sun">
+                                                <span class="slds-checkbox_faux">Sun</span>
+                                            </label>
+                                        </span>
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="mon" value="Monday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="mon">
+                                                <span class="slds-checkbox_faux">Mon</span>
+                                            </label>
+                                        </span>
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="tue" value="Tuesday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="tue">
+                                                <span class="slds-checkbox_faux">Tue</span>
+                                            </label>
+                                        </span>
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="wed" value="Wednesday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="wed">
+                                                <span class="slds-checkbox_faux">Wed</span>
+                                            </label>
+                                        </span>
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="thu" value="Thursday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="thu">
+                                                <span class="slds-checkbox_faux">Thu</span>
+                                            </label>
+                                        </span>
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="fri" value="Friday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="fri">
+                                                <span class="slds-checkbox_faux">Fri</span>
+                                            </label>
+                                        </span>
+                                        <span class="slds-button slds-checkbox_button">
+                                            <input type="checkbox" id="sat" value="Saturday" name="day"
+                                                onchange={handleWeekDays} />
+                                            <label class="slds-checkbox_button__label" for="sat">
+                                                <span class="slds-checkbox_faux">Sat</span>
+                                            </label>
+                                        </span>
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <div class="slds-grid slds-wrap slds-m-around_small">
+                            <div class="slds-col slds-size_4-of-12">
+                                <lightning-combobox name="progress" label="Time" value={frequencyTime}
+                                    placeholder={frequencyTime} options={timeOptions}
+                                    onchange={handleFrequencyTime}></lightning-combobox>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template if:true={MonthlyTemplate}>
+
+                        <div class="slds-grid slds-wrap slds-m-around_small">
+                            <div class="slds-col slds-size_4-of-12">
+                                <lightning-combobox class="slds-m-right_small" name="monthlyWhen" label="When"
+                                    value={monthlyWhen} placeholder={monthlyWhen} options={whenOptions}
+                                    onchange={handleRelativeSpecific}></lightning-combobox>
+                            </div>
+
+                            <template if:true={relativeTemplate}>
+
+                                <div class="slds-col slds-size_4-of-12">
+                                    <lightning-combobox class="slds-m-right_small" name="relativeWeek" label="Week"
+                                        value={relativeWeek} placeholder={relativeWeek} options={weekOptions}
+                                        onchange={handleRelativeWeek}></lightning-combobox>
+                                </div>
+
+                                <div class="slds-col slds-size_4-of-12 ">
+                                    <lightning-combobox class="slds-m-right_small" name="relativeDay" label="Day"
+                                        value={relativeDay} placeholder={relativeDay} options={dayOptions}
+                                        onchange={handleRelativeDay}></lightning-combobox>
+                                </div>
+
+                            </template>
+
+                            <template if:true={specificTemplate}>
+                                <template if:true={lastDayTemplate}>
+                                    <div class="slds-col slds-size_4-of-12 ">
+                                        <lightning-combobox class="slds-m-right_small" name="specificDays"
+                                            label="Day(s)" value={specificDays} placeholder={specificDays}
+                                            options={daysOptions} onchange={handleSpecificDays}></lightning-combobox>
+                                    </div>
+                                </template>
+
+                                <template if:true={DatesTemplate}>
+                                    <div class="slds-col slds-size_4-of-12 ">
+                                        <lightning-combobox class="slds-m-right_small" name="specificDates"
+                                            label="Dates" value={specificDates} placeholder={specificDates}
+                                            options={datesOptions} onchange={handleSpecificDates}></lightning-combobox>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+
+                        <div class="slds-grid slds-wrap slds-m-around_small">
+                            <div class="slds-col slds-size_4-of-12 ">
+                                <lightning-combobox class="slds-m-right_small" name="frequencyTime" label="Time"
+                                    value={frequencyTime} placeholder={frequencyTime} options={timeOptions}
+                                    onchange={handleFrequencyTime}></lightning-combobox>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="slds-modal__footer">
+                    <button class="slds-button slds-button_neutral" aria-label="Cancel and close"
+                        onclick={handleCloseModal} disabled={isLoading}>Cancel</button>
+                    <button class="slds-button slds-button_brand" onclick={handleSave} disabled={isLoading}>
+                        {saveButtonLabel}
+                    </button>
+                </div>
+            </div>
+        </section>
+        <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+    </template>
+</template>

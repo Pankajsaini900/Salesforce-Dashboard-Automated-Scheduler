@@ -1,0 +1,4 @@
+.slds-btnColor::after {
+    background-color: blue;
+    color: blueviolet;
+}
